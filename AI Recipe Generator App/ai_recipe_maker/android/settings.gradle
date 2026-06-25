@@ -1,0 +1,44 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// settings.gradle — Codespaces / CI compatible
+//
+// Flutter SDK path is resolved in order:
+//   1. FLUTTER_ROOT environment variable  (set by CI / Codespaces)
+//   2. flutter.sdk in local.properties    (set by Android Studio locally)
+// ─────────────────────────────────────────────────────────────────────────────
+pluginManagement {
+    def flutterSdkPath = {
+        // 1. Try environment variable first (CI / Codespaces)
+        def envPath = System.getenv("FLUTTER_ROOT")
+        if (envPath != null && !envPath.isEmpty()) {
+            return envPath
+        }
+        // 2. Fall back to local.properties (Android Studio on local machine)
+        def localPropsFile = file("local.properties")
+        if (localPropsFile.exists()) {
+            def properties = new Properties()
+            localPropsFile.withInputStream { properties.load(it) }
+            def sdkPath = properties.getProperty("flutter.sdk")
+            if (sdkPath != null && !sdkPath.isEmpty()) {
+                return sdkPath
+            }
+        }
+        throw new GradleException(
+            "Flutter SDK not found. Set the FLUTTER_ROOT environment variable " +
+            "or add 'flutter.sdk=<path>' to android/local.properties."
+        )
+    }()
+
+    includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
+
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id "dev.flutter.flutter-gradle-plugin" version "1.0.0" apply false
+}
+
+include ":app"
